@@ -684,6 +684,12 @@ static gboolean item_scroll(GtkWidget *widget, GdkEventScroll *event, gpointer d
     Item *item = data;
     if (!item->clients->len)
         return FALSE;
+    /* Scrolling over an app whose windows sit in the background raises them
+     * first; once the app is focused, further scrolling cycles its windows. */
+    if (!item->active) {
+        activate(item_activation_client(item, dock.current_desktop)->xid);
+        return TRUE;
+    }
     int current = -1;
     for (guint i = 0; i < item->clients->len; i++)
         if (((Client *)g_ptr_array_index(item->clients, i))->active)
@@ -3088,7 +3094,7 @@ static gboolean canvas_scroll(GtkWidget *widget, GdkEventScroll *event, gpointer
         dock.view = data;
     (void)data;
     Item *item = hit_item(event->y);
-    if (item && !item->kind && item->clients->len && item->active)
+    if (item && !item->kind && item->clients->len)
         return item_scroll(widget, event, item);
     double amount = event->direction == GDK_SCROLL_UP || event->delta_y < 0 ? 25 : -25;
     dock.view->drag_delta += amount;
