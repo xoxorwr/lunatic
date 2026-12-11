@@ -2657,8 +2657,10 @@ static GtkWidget *window_list_content(DockView *view, const Item *item)
     GPtrArray *ordered = g_ptr_array_new();
     for (guint i = 0; i < item->clients->len; i++)
         g_ptr_array_add(ordered, g_ptr_array_index(item->clients, i));
+    /* Keep hover targets in place across activation. Recent-focus ordering is
+     * useful in the quicklist, but makes this list jump after every selection. */
     g_ptr_array_sort_with_data(ordered, compare_window_rows,
-                               GINT_TO_POINTER(dock.settings.window_sort));
+                               GINT_TO_POINTER(dock.settings.window_sort == 2 ? 2 : 1));
     for (guint i = 0; i < ordered->len; i++) {
         const Client *client = g_ptr_array_index(ordered, i);
         GtkWidget *button = gtk_button_new();

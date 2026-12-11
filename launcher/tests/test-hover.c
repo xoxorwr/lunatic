@@ -44,6 +44,19 @@ static GtkWidget *find_window_button(GtkWidget *widget, Window xid)
     return found;
 }
 
+static void assert_window_order(DockView *view, const Item *item)
+{
+    for (guint i = 0; i < item->clients->len; i++) {
+        const Client *client = g_ptr_array_index(item->clients, i);
+        GtkWidget *button = find_window_button(view->window_list, client->xid);
+        g_assert_nonnull(button);
+        int position = -1;
+        gtk_container_child_get(GTK_CONTAINER(gtk_widget_get_parent(button)), button,
+                                "position", &position, NULL);
+        g_assert_cmpint(position, ==, i);
+    }
+}
+
 static void hover_window_list(void)
 {
     launcher_settings_defaults(&dock.settings);
@@ -56,6 +69,8 @@ static void hover_window_list(void)
         Client *client = g_new0(Client, 1);
         client->xid = XCreateSimpleWindow(dock.display, dock.root, 400, 100, 50, 50, 0, 0, 0);
         client->title = g_strdup_printf("Window %d", i + 1);
+        client->created = i + 1;
+        client->focused = i + 1;
         client->active = i == 1;
         g_ptr_array_add(item->clients, client);
     }
@@ -81,6 +96,7 @@ static void hover_window_list(void)
         g_assert_false(gtk_widget_get_visible(view.tooltip_window));
         g_assert_true(view.hide.quirks & QUICKLIST_OPEN);
         g_assert_true(view.window_list_item == item);
+        assert_window_order(&view, item);
         int popup_x, popup_y;
         gdk_window_get_origin(gtk_widget_get_window(view.window_list), &popup_x, &popup_y);
         g_assert_cmpint(popup_x, ==, view.window_list_rect.x);
@@ -109,6 +125,20 @@ static void hover_window_list(void)
         g_assert_cmpuint(activated, ==, second);
         g_assert_null(view.window_list);
         g_assert_false(view.hide.quirks & QUICKLIST_OPEN);
+        /* Model the focus event from activation, then reopen the hover list. */
+        Client *selected = g_ptr_array_index(item->clients, 1);
+        selected->focused++;
+        show_window_list(&view, item);
+        assert_window_order(&view, item);
+        Client *third = g_ptr_array_index(item->clients, 2);
+        selected->active = FALSE;
+        third->active = TRUE;
+        third->focused = selected->focused + 1;
+        refresh_window_lists();
+        assert_window_order(&view, item);
+        selected->active = TRUE;
+        third->active = FALSE;
+        hide_window_list(&view);
     }
     show_window_list(&view, item);
     Client *first = g_ptr_array_index(item->clients, 0);
