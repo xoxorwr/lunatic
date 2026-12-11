@@ -8,6 +8,8 @@ GTK 3/4 tabs use warm-grey inactive tabs and raised ivory selected tabs, with a
 bold selected label. The selection stays distinct in unfocused windows. This
 applies to standard notebooks, including Thunar and Terminator; application
 specific tab styles retain their overrides.
+Terminator's tab-bar background is kept consistent even when its application
+CSS overrides the theme background colour.
 
 GTK 4 and Qt retain the compact desktop proportions of GTK 2/3 and Unity 7.
 They inherit the desktop font and scale rather than forcing small text or a

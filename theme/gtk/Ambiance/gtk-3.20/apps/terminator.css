@@ -1,0 +1,8 @@
+/* Terminator sets the notebook header's background-color in an application
+ * provider, which takes precedence over theme CSS regardless of specificity.
+ * Paint our header colour as an image so that override cannot replace it.
+ * Tab shapes, states and compact sizing still come from gtk-tabs.css.
+ */
+.terminator-terminal-window notebook > header {
+    background-image: linear-gradient(to bottom, #d8d5d0, #d8d5d0);
+}

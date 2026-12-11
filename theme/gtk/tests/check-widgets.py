@@ -11,6 +11,9 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output', type=Path, required=True)
 args = parser.parse_args()
 HERE = Path(__file__).resolve().parent
+result = subprocess.run([sys.executable, str(HERE / 'check-terminator.py')])
+if result.returncode not in (0, 77):
+    raise SystemExit(result.returncode)
 for size in [10, 14]:
     output = args.output / str(size)
     available = []
